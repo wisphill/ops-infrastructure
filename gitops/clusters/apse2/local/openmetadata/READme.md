@@ -10,6 +10,26 @@
 
 UI: https://openmetadata.foolosophy.dev (Google SSO, see [Google SSO](#google-sso)).
 
+## Governance portal catalog SSO
+
+Deploy the OpenMetadata manifests before the portal frontend. The catalog menu opens
+the confidential OIDC login in a top-level popup. Google still returns to the existing
+OpenMetadata callback. The additional trusted redirect is the final **OpenMetadata**
+page, `https://openmetadata.foolosophy.dev/catalog-sso/callback.html`. It delivers
+the result to the native OM callback inside the waiting iframe after matching the
+portal account email. The portal receives only completion messages.
+
+Verify the public `/api/v1/system/config/auth` response includes that exact URL in
+`additionalTrustedRedirectUris` and reports `forceSecureSessionCookie: true`.
+The effective OIDC prompt should be empty. If the installation retains authentication
+settings in the database, reconcile these fields with the active SSO settings before
+testing. The static callback accepts the deployed portal and localhost:5173.
+
+Start with a signed-in portal and no OpenMetadata session. Click **VDP Catalog**,
+complete any Google account selection, consent or MFA required by policy, and verify
+that the popup closes and My Data loads inside the portal. Repeat after token expiry
+to verify session renewal with the target browser's cookie settings.
+
 ## Google SSO
 
 `values.yaml` configures the `google` provider with the confidential OIDC flow. Admin is

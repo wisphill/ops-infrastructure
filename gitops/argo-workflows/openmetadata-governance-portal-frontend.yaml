@@ -62,6 +62,8 @@ spec:
             env:
               - name: VITE_API_URL
                 value: '{{workflow.parameters.vite-api-url}}'
+              - name: VITE_OPENMETADATA_URL
+                value: https://openmetadata.foolosophy.dev
               - name: VITE_BRAND_NAME
                 value: Vietnam Airlines | VDP Data Governance Portal
               - name: VITE_USE_MOCKS

@@ -50,6 +50,7 @@ openmetadata:
       oidcConfiguration:
         enabled: true
         oidcType: "google"
+        promptType: ""
         clientId:
           secretRef: oidc-secrets
           secretKey: openmetadata-oidc-client-id
@@ -62,6 +63,12 @@ openmetadata:
     # No Airflow in the local cluster, so don't try to reach a pipeline service.
     pipelineServiceClientConfig:
       enabled: false
+
+extraEnvs:
+  - name: AUTHENTICATION_ADDITIONAL_TRUSTED_REDIRECT_URIS
+    value: '["https://openmetadata.foolosophy.dev/catalog-sso/callback.html"]'
+  - name: FORCE_SECURE_SESSION_COOKIE
+    value: "true"
 
 image:
   pullPolicy: IfNotPresent
