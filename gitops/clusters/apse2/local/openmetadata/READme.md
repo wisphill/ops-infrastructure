@@ -12,8 +12,10 @@ UI: https://openmetadata.foolosophy.dev (Google SSO, see [Google SSO](#google-ss
 
 ## Governance portal catalog SSO
 
-Deploy the OpenMetadata manifests before the portal frontend. The catalog menu opens
-the confidential OIDC login in a top-level popup. Google still returns to the existing
+Deploy the OpenMetadata manifests before the portal frontend. The Google login button opens the portal login in a popup. After the portal
+callback, the same popup visits the OpenMetadata catalog-sso start page. It
+reuses a renewable matching OM session or requests OIDC login with prompt=none.
+The catalog reconnect button is the interactive fallback when Google needs consent. Google still returns to the existing
 OpenMetadata callback. The additional trusted redirect is the final **OpenMetadata**
 page, `https://openmetadata.foolosophy.dev/catalog-sso/callback.html`. It delivers
 the result to the native OM callback inside the waiting iframe after matching the
