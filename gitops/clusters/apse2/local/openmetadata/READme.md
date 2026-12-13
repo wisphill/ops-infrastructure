@@ -6,7 +6,7 @@
 | `openmetadata`             | Server + UI (`values.yaml`)   | 1         |
 | `openmetadata-ingestion`   | Ingestion CronJobs            | 2         |
 | `openmetadata-access`      | Bot policies/roles (`access/access.yaml`) | 3 |
-| `openmetadata-auto-classification` | Auto-classification CronJob (proposal tags for Stewards) + owner-review CronJob (real C1-C4 tasks for Data Owners) | 3 |
+| `openmetadata-auto-classification` | Retained classification configuration; recurring jobs removed | 3 |
 
 UI: https://openmetadata.foolosophy.dev (Google SSO, see [Google SSO](#google-sso)).
 
@@ -166,29 +166,13 @@ entry there and push: Argo CD runs the `openmetadata-access-sync` Job on every s
   `openmetadata.config.authorizer.allowedEmailRegistrationDomains` in `values.yaml`, or the login
   is rejected even though the user entity exists.
 
-The auto-classification CronJob runs as its own bot, `data-sensitivity-bot`
-(`DataSensitivityBotRole`: read tables and sample data, manage the DataSensitivity classification
-and `SuggestionTaskWorkflow`, create Suggestion tasks). `ingestion-bot` is not managed by
-`access.yaml`.
+The retained `data-sensitivity-bot` has `DataSensitivityBotRole`, which permits it to read tables
+and sample data, manage the DataSensitivity classification and `SuggestionTaskWorkflow`, and
+create Suggestion tasks. The auto-classification and owner-review CronJobs have been removed.
+`ingestion-bot` is not managed by `access.yaml`.
 
 `access.yaml` also declares the `vna-data-steward` team (`Group`, `defaultRoles: [DataSteward]`)
-and its member `phi.nguyen2` (`phi.nguyen2@sotatek.com`). `vna-data-steward` is separate from
-`DataSteward`, the team `SUGGESTION_ASSIGNEE_TEAM` in `auto-classification/cronjob.yaml` assigns
-Suggestion tasks to.
-
-### data-sensitivity-bot token
-
-After the first sync has created the bot, copy its token from **Settings > Bots >
-data-sensitivity-bot** (or regenerate it there) and, from this directory, store it as
-`OM_DATA_SENSITIVITY_BOT_TOKEN` in `openmetadata-ingestion-secrets`:
-
-```bash
-pbpaste | tr -d '\n' | jq -Rs . | SOPS_AGE_KEY_FILE=../../../../../sops-age-key.txt \
-  sops set --value-stdin secrets/secrets.enc.yaml '["stringData"]["OM_DATA_SENSITIVITY_BOT_TOKEN"]'
-```
-
-Commit and push. Until the key exists, `oracle-auto-classification` pods fail with
-`CreateContainerConfigError`.
+and its member `phi.nguyen2` (`phi.nguyen2@sotatek.com`).
 
 The Job needs an admin JWT (user's Access Token, or a bot with the Admin role), stored as
 `OM_ADMIN_JWT_TOKEN` in `ingestion/secrets.enc.yaml`.

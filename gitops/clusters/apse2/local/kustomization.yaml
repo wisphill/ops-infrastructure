@@ -7,6 +7,8 @@ resources:
   - nginx-helm.yaml
   - oauth2-proxy/oauth2-proxy-resources.yaml
   - prometheus/prometheus-helm.yaml
+  - keda/app.yaml
+  - keda/http-addon.yaml
   - glance/glance.yaml
   - http-test/app.yaml
   - argo-rollouts/app.yaml

@@ -1,0 +1,17 @@
+apiVersion: http.keda.sh/v1beta1
+kind: InterceptorRoute
+metadata:
+  name: glance
+  namespace: glance
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  target:
+    service: glance
+    port: 80
+  rules:
+    - hosts:
+        - phil.foolosophy.dev
+  scalingMetric:
+    concurrency:
+      targetValue: 10

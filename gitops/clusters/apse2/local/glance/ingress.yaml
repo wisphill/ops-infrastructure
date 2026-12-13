@@ -3,6 +3,8 @@ kind: Ingress
 metadata:
   name: glance
   namespace: glance
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
 spec:
   ingressClassName: nginx
   rules:
@@ -13,6 +15,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: glance
+                name: glance-interceptor
                 port:
-                  number: 80
+                  number: 8080

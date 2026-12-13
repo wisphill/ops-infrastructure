@@ -3,10 +3,7 @@ kind: Kustomization
 
 namespace: openmetadata
 
-resources:
-  - cronjob.yaml
-  - owner-review-cronjob.yaml
-
+# Retain the classification configuration without scheduling recurring jobs.
 configMapGenerator:
   - name: oracle-auto-classification
     files:

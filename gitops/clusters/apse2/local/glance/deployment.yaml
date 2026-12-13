@@ -4,7 +4,6 @@ metadata:
   name: glance
   namespace: glance
 spec:
-  replicas: 1
   selector:
     matchLabels:
       app: glance
