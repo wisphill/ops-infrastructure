@@ -5,8 +5,6 @@
 | `openmetadata-dependencies`| MySQL + OpenSearch            | 0         |
 | `openmetadata`             | Server + UI (`values.yaml`)   | 1         |
 | `openmetadata-ingestion`   | Ingestion CronJobs            | 2         |
-| `openmetadata-access`      | Bot policies/roles (`access/access.yaml`) | 3 |
-| `openmetadata-auto-classification` | Retained classification configuration; recurring jobs removed | 3 |
 
 UI: https://openmetadata.foolosophy.dev (Google SSO, see [Google SSO](#google-sso)).
 
@@ -151,41 +149,8 @@ it if SMTP is configured).
 Set `enableSelfSignup: true` in `values.yaml`, let Argo CD sync, then run Option A (or Option B
 with the `sed` reversed).
 
-## Bot access (policies, roles, bots, teams and users)
+## Bot access
 
-`access/access.yaml` declares the bot policies, roles, bots, teams and (non-bot) users. Add an
-entry there and push: Argo CD runs the `openmetadata-access-sync` Job on every sync.
-
-- Missing bots are created (JWT, no expiry); existing bots only gain roles.
-- Missing teams are created (`teamType` default `Group`); `defaultRoles` is kept in sync both ways
-  (added and removed to match the file). Members are not managed here.
-- Missing users are created (Google SSO, no password); an existing user only gains the teams
-  listed, teams added in the UI are kept. `name` must be the email local-part (the part before
-  `@`): on Google SSO login OpenMetadata derives the username that way, so a mismatch creates a
-  second, separate user on first login. The user's email domain must also be listed in
-  `openmetadata.config.authorizer.allowedEmailRegistrationDomains` in `values.yaml`, or the login
-  is rejected even though the user entity exists.
-
-The retained `data-sensitivity-bot` has `DataSensitivityBotRole`, which permits it to read tables
-and sample data, manage the DataSensitivity classification and `SuggestionTaskWorkflow`, and
-create Suggestion tasks. The auto-classification and owner-review CronJobs have been removed.
-`ingestion-bot` is not managed by `access.yaml`.
-
-`access.yaml` also declares the `vna-data-steward` team (`Group`, `defaultRoles: [DataSteward]`)
-and its member `phi.nguyen2` (`phi.nguyen2@sotatek.com`).
-
-The Job needs an admin JWT (user's Access Token, or a bot with the Admin role), stored as
-`OM_ADMIN_JWT_TOKEN` in `ingestion/secrets.enc.yaml`.
-
-To create it, sign in as an admin, open the profile (avatar, top right) > **Access Token** >
-**Generate New Token**, pick an expiry (`Unlimited` avoids rotation; otherwise rotate before it
-expires) and copy the token. Then, from this directory, write it from the clipboard (macOS) without
-it appearing in shell history or the process list:
-
-```bash
-pbpaste | tr -d '\n' | jq -Rs . | SOPS_AGE_KEY_FILE=../../../../../sops-age-key.txt \
-  sops set --value-stdin ingestion/secrets.enc.yaml '["stringData"]["OM_ADMIN_BOT_TOKEN"]'
-```
-
-Commit and push: Argo CD re-renders `openmetadata-ingestion-secrets` and the next
-`openmetadata-access` sync runs the Job with the token.
+The former access-sync application has been removed. Existing OpenMetadata users, teams,
+roles, policies, and bots remain in OpenMetadata and are no longer synchronized from Git.
+The previous definitions are retained in `access/` for reference.
