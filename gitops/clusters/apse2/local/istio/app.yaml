@@ -23,7 +23,7 @@ spec:
     - repoURL: https://github.com/wisphill/ops-infrastructure.git
       targetRevision: main
       ref: values
-    - repoURL: https://istio-release.storage.googleapis.com/charts
+    - repoURL: https://blob.istio.io/istio-release/charts
       chart: istiod
       targetRevision: 1.30.3
 
@@ -31,7 +31,7 @@ spec:
         releaseName: istiod
         valueFiles:
           - $values/gitops/clusters/apse2/local/istio/values.yaml
-    - repoURL: https://istio-release.storage.googleapis.com/charts
+    - repoURL: https://blob.istio.io/istio-release/charts
       chart: base
       targetRevision: 1.30.3
       helm:
