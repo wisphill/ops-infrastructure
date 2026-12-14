@@ -18,3 +18,4 @@ resources:
   - oracle/app.yaml
   - dbt/app.yaml
   - governance-portal/app.yaml
+  - keycloak/app.yaml

@@ -5,11 +5,11 @@ replicaCount: 1
 openmetadata:
   config:
     authorizer:
-      # Admin = <initialAdmin>@<principalDomain>; must match the Google account email you sign in with.
+      # Admin = <initialAdmin>@<principalDomain>; must match the Keycloak user email you sign in with.
       initialAdmins:
         - phi.pounce
       principalDomain: "gmail.com"
-      # Only Google accounts on these domains may log in (accounts still have to exist: no self signup).
+      # Only accounts on these domains may log in (accounts still have to exist: no self signup).
       allowedEmailRegistrationDomains:
         - gmail.com
         - sotatek.com
@@ -34,30 +34,28 @@ openmetadata:
       # Only seeds the auth config on first boot. Once it is stored in the DB, changing this has no
       # effect; see READme.md in this directory for the manual step.
       enabled: true
-      # Google SSO, confidential (server-side) OIDC flow. Client ID/secret come from Secret
-      # oidc-secrets in ./secrets (sops + ksops). Google OAuth client (type Web application) needs the
-      # authorized redirect URI https://openmetadata.foolosophy.dev/callback.
-      provider: google
+      # Create the platform realm and confidential openmetadata client in Keycloak first.
+      # The separate Secret must contain matching Keycloak client credentials.
+      provider: custom-oidc
       clientType: confidential
-      authority: "https://accounts.google.com"
-      # Not a secret (visible to the browser), but must equal openmetadata-oidc-client-id in oidc-secrets.
-      clientId: "504337467379-gq3st2cmidlilro2cssaje8cf39kqf2b.apps.googleusercontent.com"
+      authority: "https://keycloak.foolosophy.dev/realms/platform/protocol/openid-connect/auth"
+      clientId: "openmetadata"
       publicKeys:
-        - "https://www.googleapis.com/oauth2/v3/certs"
+        - "https://keycloak.foolosophy.dev/realms/platform/protocol/openid-connect/certs"
         - "http://openmetadata:8585/api/v1/system/config/jwks"
       callbackUrl: "https://openmetadata.foolosophy.dev/callback"
       enableSelfSignup: false
       oidcConfiguration:
         enabled: true
-        oidcType: "google"
+        oidcType: "Keycloak"
         promptType: ""
         clientId:
-          secretRef: oidc-secrets
+          secretRef: keycloak-oidc-secrets
           secretKey: openmetadata-oidc-client-id
         clientSecret:
-          secretRef: oidc-secrets
+          secretRef: keycloak-oidc-secrets
           secretKey: openmetadata-oidc-client-secret
-        discoveryUri: "https://accounts.google.com/.well-known/openid-configuration"
+        discoveryUri: "https://keycloak.foolosophy.dev/realms/platform/.well-known/openid-configuration"
         callbackUrl: "https://openmetadata.foolosophy.dev/callback"
         serverUrl: "https://openmetadata.foolosophy.dev"
     # No Airflow in the local cluster, so don't try to reach a pipeline service.

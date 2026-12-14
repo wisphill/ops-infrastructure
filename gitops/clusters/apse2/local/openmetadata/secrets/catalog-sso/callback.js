@@ -23,7 +23,7 @@ if (!window.opener || !email || !params.get('id_token')) {
     clearTimeout(timeout)
     window.removeEventListener('message', receive)
     if (event.data.email?.toLowerCase() !== email) {
-      statusText.textContent = 'Tài khoản Google khác tài khoản portal. Hãy chọn cùng tài khoản.'
+      statusText.textContent = 'Tài khoản đăng nhập catalog khác tài khoản portal. Hãy chọn cùng tài khoản.'
       return
     }
     for (let index = 0; index < window.opener.length; index++) {

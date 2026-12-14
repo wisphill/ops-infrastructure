@@ -6,67 +6,53 @@
 | `openmetadata`             | Server + UI (`values.yaml`)   | 1         |
 | `openmetadata-ingestion`   | Ingestion CronJobs            | 2         |
 
-UI: https://openmetadata.foolosophy.dev (Google SSO, see [Google SSO](#google-sso)).
+UI: https://openmetadata.foolosophy.dev (Keycloak SSO).
+
+## Keycloak SSO
+
+The Helm values configure a confidential OIDC client in the `platform` realm at
+`https://keycloak.foolosophy.dev`, with client ID `openmetadata`. These are intended
+configuration names: create the realm and client in Keycloak before switching the
+existing installation. Keycloak and OpenMetadata must both be reachable over HTTPS,
+and OpenMetadata must trust Keycloak's TLS certificate.
+
+1. Create the `platform` realm, configure its users (or Okta federation), and create
+   an OpenID Connect client named `openmetadata`. Enable client authentication and
+   the standard authorization-code flow. Set the valid redirect URI to
+   `https://openmetadata.foolosophy.dev/callback` and the web origin to
+   `https://openmetadata.foolosophy.dev`. Ensure tokens contain the user's email.
+2. Create a Kubernetes Secret named `keycloak-oidc-secrets` in the `openmetadata`
+   namespace, with keys `openmetadata-oidc-client-id` (`openmetadata`) and
+   `openmetadata-oidc-client-secret` (the Keycloak-generated client secret). Use the
+   existing SOPS/KSOPS workflow or your secret manager; do not commit plaintext. This
+   separate Secret prevents the old Google credentials being used accidentally. If
+   adding it to `secrets/secrets.enc.yaml`, edit the entire multi-document file with
+   `sops edit` so its shared MAC remains valid. The Secret must exist before rollout.
+3. Confirm the Keycloak administrator's email matches `phi.pounce@gmail.com` and
+   provision existing OpenMetadata users with the same email and username claims.
+   Self signup remains disabled; allowed email domains remain `gmail.com` and
+   `sotatek.com`. Configure Okta federation in Keycloak separately if needed.
+4. After the credentials and values are synced, update the existing database-stored
+   security configuration. Back up the current configuration securely and follow
+   [Option A](#option-a-reset-the-stored-security-config-to-the-helm-values) below;
+   that reset discards UI-only security settings. Verify the effective provider at
+   `/api/v1/system/config/auth`, then test admin and regular user login and bot access.
+   Keep a rollback copy of the old configuration and Google client until verified.
+
+The OpenMetadata JWKS entry remains in `publicKeys` so OpenMetadata-issued bot
+tokens can still be verified. See [Keycloak SSO for Kubernetes](https://docs.getcollate.io/deployment/security/keycloak/kubernetes).
 
 ## Governance portal catalog SSO
 
-Deploy the OpenMetadata manifests before the portal frontend. The Google login button opens the portal login in a popup. After the portal
-callback, the same popup visits the OpenMetadata catalog-sso start page. It
-reuses a renewable matching OM session or requests OIDC login with prompt=none.
-The catalog reconnect button is the interactive fallback when Google needs consent. Google still returns to the existing
-OpenMetadata callback. The additional trusted redirect is the final **OpenMetadata**
-page, `https://openmetadata.foolosophy.dev/catalog-sso/callback.html`. It delivers
-the result to the native OM callback inside the waiting iframe after matching the
-portal account email. The portal receives only completion messages.
-
-Verify the public `/api/v1/system/config/auth` response includes that exact URL in
-`additionalTrustedRedirectUris` and reports `forceSecureSessionCookie: true`.
-The effective OIDC prompt should be empty. If the installation retains authentication
-settings in the database, reconcile these fields with the active SSO settings before
-testing. The static callback accepts the deployed portal and localhost:5173.
-
-Start with a signed-in portal and no OpenMetadata session. Click **VDP Catalog**,
-complete any Google account selection, consent or MFA required by policy, and verify
-that the popup closes and My Data loads inside the portal. Repeat after token expiry
-to verify session renewal with the target browser's cookie settings.
-
-## Google SSO
-
-`values.yaml` configures the `google` provider with the confidential OIDC flow. Admin is
-`<initialAdmins>@<principalDomain>` (`fizz.uet@gmail.com`); only `gmail.com` accounts may log in, and
-self signup stays off, so other users must be added by an admin first.
-
-### Google OAuth client
-
-In Google Cloud Console > APIs & Services > Credentials, create an OAuth client ID of type
-**Web application** with:
-
-- Authorized JavaScript origin: `https://openmetadata.foolosophy.dev`
-- Authorized redirect URI: `https://openmetadata.foolosophy.dev/callback`
-
-Then, from this directory, open the decrypted file in your editor and replace the two `xxx` values
-under the `oidc-secrets` document (`openmetadata-oidc-client-id`, `openmetadata-oidc-client-secret`):
-
-```bash
-SOPS_AGE_KEY_FILE=../../../../../sops-age-key.txt sops edit secrets/secrets.enc.yaml
-```
-
-Also set the same client ID in `openmetadata.config.authentication.clientId` in `values.yaml`
-(not a secret).
-
-> `secrets.enc.yaml` holds several Secrets in one file, so use `sops edit`:
-> - `sops set` only changes the **first** document (`mysql-secrets`).
-> - Encrypting a document separately and pasting it in breaks the file: all documents share one data
->   key and MAC, and ksops fails with `cipher: message authentication failed`.
-
-### Switching an existing install from basic auth
-
-The auth config is only seeded on first boot (see below), so after Argo CD syncs the new values,
-reset the stored config once with [Option A](#option-a-reset-the-stored-security-config-to-the-helm-values).
-On restart the server creates the admin user from `initialAdmins`/`principalDomain`. The old
-`admin@open-metadata.org` basic-auth user can no longer sign in. Bot tokens (`OM_ADMIN_BOT_TOKEN`,
-ingestion bot) keep working because they are signed by OpenMetadata and still validated through the
-`/api/v1/system/config/jwks` entry in `publicKeys`.
+The governance portal currently authenticates directly with Google. Its catalog
+bridge checks that the portal and OpenMetadata emails match and first attempts a
+silent OpenMetadata login with `prompt=none`. A Google portal session does not create
+a Keycloak session, so silent catalog login will fail until the user has an existing
+Keycloak session. The interactive catalog reconnect is the fallback; test it with
+matching emails. For seamless SSO, migrate the portal to the same Keycloak realm as a
+separate client and verify the popup and iframe flow under the browser's cookie policy.
+The additional trusted redirect remains
+`https://openmetadata.foolosophy.dev/catalog-sso/callback.html`.
 
 ## Disable account registration (self signup)
 
