@@ -65,13 +65,11 @@ tokens can still be verified. See [Keycloak SSO for Kubernetes](https://docs.get
 
 ## Governance portal catalog SSO
 
-The governance portal currently authenticates directly with Google. Its catalog
-bridge checks that the portal and OpenMetadata emails match and first attempts a
-silent OpenMetadata login with `prompt=none`. A Google portal session does not create
-a Keycloak session, so silent catalog login will fail until the user has an existing
-Keycloak session. The interactive catalog reconnect is the fallback; test it with
-matching emails. For seamless SSO, migrate the portal to the same Keycloak realm as a
-separate client and verify the popup and iframe flow under the browser's cookie policy.
+The governance portal backend and OpenMetadata use the same Keycloak realm and
+confidential client. The catalog bridge checks that their emails match and first
+attempts a silent OpenMetadata login with `prompt=none`. Verify the popup and
+iframe flow under the browser's cookie policy; interactive catalog reconnect is
+the fallback when silent login is unavailable.
 The additional trusted redirect remains
 `https://openmetadata.foolosophy.dev/catalog-sso/callback.html`.
 

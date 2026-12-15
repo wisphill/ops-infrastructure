@@ -17,7 +17,7 @@ Before the Application can become healthy, create the encrypted SOPS Secret name
 namespace. It must provide the required backend settings, including:
 
 - `SESSION_SECRET`
-- `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, and `OIDC_REDIRECT_URI`
+- `OIDC_CLIENT_SECRET` and the shared Keycloak client ID in `OIDC_CLIENT_ID`
 - `OPENMETADATA_BASE_URL` and `OM_ADMIN_BOT_TOKEN`
 - `PORTAL_PUBLIC_URL`, `BACKEND_PUBLIC_URL`, and `CORS_ORIGINS`
 
@@ -25,3 +25,15 @@ Set `BACKEND_PUBLIC_URL` and `OIDC_REDIRECT_URI` to
 `https://governance-portal-api.foolosophy.dev` (the latter with `/auth/callback`),
 and set `CORS_ORIGINS` to the deployed frontend origin. Keep credentials encrypted
 with the repository's SOPS/AGE convention; do not commit plaintext values.
+
+## Keycloak SSO
+
+The backend uses the `platform` Keycloak realm and the same confidential
+`openmetadata` client and client secret as OpenMetadata. The Keycloak client must
+allow both `https://openmetadata.foolosophy.dev/callback` and
+`https://governance-portal-api.foolosophy.dev/auth/callback` as redirect URIs.
+The backend validates tokens for audience `openmetadata` and omits the login
+prompt to allow an existing Keycloak session to be reused. Configuration values
+use `APP_OIDC_ISSUER`, `APP_OIDC_CLIENT_ID`, `APP_OIDC_AUDIENCE`, and
+`APP_OIDC_LOGIN_PROMPT`; credentials remain in the encrypted Secret. If the
+shared client secret rotates, update both applications' secrets together.
