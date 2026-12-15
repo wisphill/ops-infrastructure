@@ -17,6 +17,34 @@ Okta's **LDAP Interface**, if enabled for the Okta organization, can be used as 
 3. Set **Edit mode** to **READ_ONLY**. Match the username, RDN, UUID, object classes and mappers to the actual Okta LDAP schema and application sign-in mapping; inspect the schema and test with a small assigned group rather than assuming Active Directory defaults. Enable pagination if syncing more than 1,000 entries. Test connection and authentication, then test user lookup and a real user login before expanding access.
 4. Verify group mappings and account disablement behavior for the chosen import, cache and synchronization settings. Do not assume an LDAP sync immediately revokes existing Keycloak sessions.
 
+### Current email trust setting
+
+In the `platform` realm, the `okta-ldap` provider has **Trust Email** enabled
+(`trustEmail=true`). Set it under **User federation → okta-ldap → Trust Email**
+when recreating the provider. Keycloak trusts email addresses for all users from
+this LDAP provider, so the Okta directory must supply verified, correct addresses.
+The provider is configured in Keycloak's database, not by these manifests.
+
+The provider maps LDAP `uid` to the Keycloak username and `mail` to email. For
+`admin@foolosophy.dev`, the intended email is `fizz.uet@gmail.com`. The LDAP
+`mail` attribute has returned multiple addresses for this account; ensure it
+returns the intended address consistently. After changing the provider or its
+mapping, check the user's email and `emailVerified` status in Keycloak and test
+a fresh OpenMetadata login.
+
+For OpenMetadata, realm `platform` has a confidential client `openmetadata`
+using the standard authorization-code flow and callback
+`https://openmetadata.foolosophy.dev/callback`. Configure its client secret in
+the OpenMetadata namespace as described in `../openmetadata/READme.md`.
+
+On 2026-12-15, user-event recording was enabled in `platform` for diagnosing
+the OpenMetadata token endpoint's HTTP 400 response. The configured event types
+were changed to only `CODE_TO_TOKEN_ERROR` and event expiration to 3,600 seconds;
+the `jboss-logging` listener remained configured. Event recording remains
+enabled until changed by an administrator. The observed 400 did not yield a
+stored event, so its cause remains unconfirmed. Before enabling other event types
+or turning off this diagnostic setting, review the realm's current settings.
+
 Okta's interface only supports BIND, UNBIND and SEARCH, has a restricted schema, requires encrypted connections, and may report the application server IP for Okta Verify MFA. For browser SSO, consider configuring Okta as an OIDC identity provider in Keycloak instead: this delegates interactive login and policy enforcement to Okta and requires an Okta OIDC application and client credentials.
 
 References: [Okta connection settings](https://help.okta.com/oie/en-us/content/Topics/directory/ldap-interface-connection-settings.htm), [Okta LDAP limitations](https://help.okta.com/en-us/Content/Topics/Directory/LDAP-interface-limitations.htm), [Keycloak LDAP federation](https://www.keycloak.org/docs/latest/server_admin/#_ldap), and [Keycloak reverse proxy configuration](https://www.keycloak.org/server/reverseproxy).

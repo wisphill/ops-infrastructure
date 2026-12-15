@@ -28,10 +28,10 @@ and OpenMetadata must trust Keycloak's TLS certificate.
    separate Secret prevents the old Google credentials being used accidentally. If
    adding it to `secrets/secrets.enc.yaml`, edit the entire multi-document file with
    `sops edit` so its shared MAC remains valid. The Secret must exist before rollout.
-3. Confirm the Keycloak administrator's email matches `phi.pounce@gmail.com` and
-   provision existing OpenMetadata users with the same email and username claims.
-   Self signup remains disabled; allowed email domains remain `gmail.com` and
-   `sotatek.com`. Configure Okta federation in Keycloak separately if needed.
+3. Provision OpenMetadata users with the email returned by Keycloak. Self signup
+   remains disabled; the configured registration domains are `gmail.com`,
+   `sotatek.com`, and `foolosophy.dev`. See the Keycloak README for Okta LDAP
+   mapping and email trust settings.
 4. After the credentials and values are synced, update the existing database-stored
    security configuration. Back up the current configuration securely and follow
    [Option A](#option-a-reset-the-stored-security-config-to-the-helm-values) below;
@@ -41,6 +41,27 @@ and OpenMetadata must trust Keycloak's TLS certificate.
 
 The OpenMetadata JWKS entry remains in `publicKeys` so OpenMetadata-issued bot
 tokens can still be verified. See [Keycloak SSO for Kubernetes](https://docs.getcollate.io/deployment/security/keycloak/kubernetes).
+
+### Local setup recorded on 2026-12-15
+
+- The `platform` realm uses the `okta-ldap` user federation provider. Its
+  `admin@foolosophy.dev` username resolves to `fizz.uet@gmail.com`; after enabling
+  LDAP Trust Email, Keycloak reported the email as verified. The LDAP `mail`
+  attribute returned multiple addresses, so confirm it returns the intended email
+  consistently. The Keycloak README records the provider settings.
+- `foolosophy.dev` was added to `allowedEmailRegistrationDomains` in the Helm
+  values and the database-stored security configuration. OpenMetadata was
+  restarted. `principalDomain` remains `gmail.com`, and `initialAdmins` remains
+  `phi.pounce`.
+- OpenMetadata user `fizz.uet` (`fizz.uet@gmail.com`) was created with admin
+  access and the same direct team memberships as `phi.pounce`: `VNA_DGO`,
+  `VNA_DataConsumers`, `VNA_DataOwners`, and `VNA_DataStewards`. Neither user
+  had direct roles at the time. These are database changes, not user provisioning
+  managed by this repository.
+- An interactive login still returned HTTP 400 from the Keycloak token endpoint.
+  The exact cause and an end-to-end successful login were not confirmed. Start a
+  fresh login and inspect the Keycloak token error and OpenMetadata callback logs.
+  Avoid logging authorization codes or tokens in troubleshooting notes.
 
 ## Governance portal catalog SSO
 
