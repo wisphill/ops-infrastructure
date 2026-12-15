@@ -13,6 +13,7 @@ openmetadata:
       allowedEmailRegistrationDomains:
         - gmail.com
         - sotatek.com
+        - foolosophy.dev
     elasticsearch:
       host: opensearch
       searchType: opensearch
@@ -55,7 +56,7 @@ openmetadata:
         clientSecret:
           secretRef: keycloak-oidc-secrets
           secretKey: openmetadata-oidc-client-secret
-        discoveryUri: "https://keycloak.foolosophy.dev/realms/platform/.well-known/openid-configuration"
+        discoveryUri: "http://keycloak.keycloak.svc.cluster.local:8080/realms/platform/.well-known/openid-configuration"
         callbackUrl: "https://openmetadata.foolosophy.dev/callback"
         serverUrl: "https://openmetadata.foolosophy.dev"
     # No Airflow in the local cluster, so don't try to reach a pipeline service.
