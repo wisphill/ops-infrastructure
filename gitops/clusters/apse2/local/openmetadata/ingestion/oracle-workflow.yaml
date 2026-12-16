@@ -36,6 +36,7 @@ data:
           schemaFilterPattern:
             includes:
               - "(?i)^app$"
+              - "(?i)^om_gov_views$"
               # Built by the dbt project in gitops/.../local/dbt; must be ingested before
               # dbt-metadata.yaml runs.
               - "(?i)^analytics$"
