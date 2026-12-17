@@ -18,7 +18,7 @@ namespace. It must provide the required backend settings, including:
 
 - `SESSION_SECRET`
 - `OIDC_CLIENT_SECRET` and the shared Keycloak client ID in `OIDC_CLIENT_ID`
-- `OPENMETADATA_BASE_URL` and `OM_ADMIN_BOT_TOKEN`
+- `APP_OPENMETADATA_BASE_URL` and `OM_ADMIN_BOT_TOKEN`
 - `PORTAL_PUBLIC_URL`, `BACKEND_PUBLIC_URL`, and `CORS_ORIGINS`
 
 Set `BACKEND_PUBLIC_URL` and `OIDC_REDIRECT_URI` to
