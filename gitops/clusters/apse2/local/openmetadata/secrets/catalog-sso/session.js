@@ -18,10 +18,16 @@ async function connect() {
     parent.postMessage('catalog-session-required', portal)
     return
   }
-  if (!response.ok) throw new Error()
+  if (!response.ok) {
+    parent.postMessage('catalog-session-required', portal)
+    return
+  }
   const { accessToken } = await response.json()
   const profile = await fetch('/api/v1/users/loggedInUser', { headers: { Authorization: 'Bearer ' + accessToken }, cache: 'no-store' })
-  if (!profile.ok) throw new Error()
+  if (!profile.ok) {
+    parent.postMessage('catalog-session-required', portal)
+    return
+  }
   const user = await profile.json()
   if (user.email?.toLowerCase() !== email) {
     parent.postMessage('catalog-session-required', portal)
