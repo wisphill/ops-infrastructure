@@ -5,7 +5,11 @@ const params = new URLSearchParams(fragment.slice(1))
 const email = params.get('email')?.toLowerCase()
 const portals = ['https://governance-portal.foolosophy.dev', 'http://localhost:5173']
 const statusText = document.getElementById('status')
-if (!window.opener || !email || !params.get('id_token')) {
+const returnPortal = sessionStorage.getItem('catalog-return-portal')
+sessionStorage.removeItem('catalog-return-portal')
+if (self === top && portals.includes(returnPortal) && email && params.get('id_token')) {
+  location.replace(new URL('/catalog', returnPortal).href)
+} else if (!window.opener || !email || !params.get('id_token')) {
   statusText.textContent = 'Hãy mở lại catalog từ portal.'
 } else {
   const notify = () => {
