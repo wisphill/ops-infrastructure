@@ -21,6 +21,14 @@ namespace. It must provide the required backend settings, including:
 - `APP_OPENMETADATA_BASE_URL` and `OM_ADMIN_BOT_TOKEN`
 - `PORTAL_PUBLIC_URL`, `BACKEND_PUBLIC_URL`, and `CORS_ORIGINS`
 
+For Oracle FREEPDB1, include these keys in the same SOPS Secret before
+restarting the backend. The Deployment loads them through `envFrom`.
+
+- `APP_SERVICE_ORACLE_LOCAL_PDBS_FREEPDB1_BOOTSTRAP_USER` (`OM_USER_BOOTSRAP`)
+- `APP_SERVICE_ORACLE_LOCAL_PDBS_FREEPDB1_BOOTSTRAP_PASSWORD`
+- `APP_SERVICE_ORACLE_LOCAL_PDBS_FREEPDB1_GOVERNED_VIEW_USER` (`OM_GOV_VIEWS`)
+- `APP_SERVICE_ORACLE_LOCAL_PDBS_FREEPDB1_GOVERNED_VIEW_PASSWORD`
+
 Set `BACKEND_PUBLIC_URL` and `OIDC_REDIRECT_URI` to
 `https://governance-portal-api.foolosophy.dev` (the latter with `/auth/callback`),
 and set `CORS_ORIGINS` to the deployed frontend origin. Keep credentials encrypted
