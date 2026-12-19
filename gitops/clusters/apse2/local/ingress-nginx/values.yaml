@@ -1,0 +1,15 @@
+controller:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 16Mi
+  service:
+    type: LoadBalancer
+    # Fixed MetalLB IP for the NGINX ingress controller.
+    loadBalancerIP: 172.18.255.200
+  ingressClassResource:
+    name: nginx
+    enabled: true
+    default: true
+  config:
+    use-forwarded-headers: "true"
