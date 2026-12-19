@@ -6,25 +6,16 @@ metadata:
 spec:
   project: default
   sources:
+    - repoURL: https://github.com/wisphill/ops-infrastructure.git
+      targetRevision: main
+      ref: values
     - repoURL: https://pkgs.tailscale.com/helmcharts
       chart: tailscale-operator
       targetRevision: 1.106.6
       helm:
         releaseName: tailscale-operator
-        valuesObject:
-          operatorConfig:
-            defaultTags:
-              - tag:k8s-operator
-          proxyConfig:
-            defaultTags: "tag:k8s"
-          oauthSecretVolume:
-            secret:
-              secretName: operator-oauth
-              items:
-                - key: TAILSCALE_CLIENT_ID
-                  path: client_id
-                - key: TAILSCALE_CLIENT_SECRET
-                  path: client_secret
+        valueFiles:
+          - $values/gitops/clusters/apse2/local/tailscale/values.yaml
     - repoURL: https://github.com/wisphill/ops-infrastructure.git
       targetRevision: main
       path: gitops/clusters/apse2/local/tailscale/secrets

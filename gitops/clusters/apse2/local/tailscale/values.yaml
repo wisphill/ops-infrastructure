@@ -1,0 +1,15 @@
+operatorConfig:
+  defaultTags:
+    - tag:k8s-operator
+
+proxyConfig:
+  defaultTags: "tag:k8s"
+
+oauthSecretVolume:
+  secret:
+    secretName: operator-oauth
+    items:
+      - key: TAILSCALE_CLIENT_ID
+        path: client_id
+      - key: TAILSCALE_CLIENT_SECRET
+        path: client_secret
