@@ -12,6 +12,11 @@ spec:
       helm:
         releaseName: tailscale-operator
         valuesObject:
+          operatorConfig:
+            defaultTags:
+              - tag:k8s-operator
+          proxyConfig:
+            defaultTags: "tag:k8s"
           oauthSecretVolume:
             secret:
               secretName: operator-oauth
