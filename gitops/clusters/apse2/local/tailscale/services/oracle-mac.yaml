@@ -4,6 +4,7 @@ metadata:
   name: oracle-mac
   annotations:
     tailscale.com/tailnet-fqdn: yuus-macbook-pro.arowana-mark.ts.net
+    tailscale.com/proxy-class: oracle-mac
 spec:
   type: ExternalName
   externalName: placeholder

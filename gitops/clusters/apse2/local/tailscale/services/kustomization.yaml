@@ -3,3 +3,4 @@ kind: Kustomization
 namespace: tailscale
 resources:
   - oracle-mac.yaml
+  - oracle-mac-proxy-class.yaml

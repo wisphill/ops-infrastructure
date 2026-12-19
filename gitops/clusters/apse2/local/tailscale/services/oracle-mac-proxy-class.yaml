@@ -1,0 +1,9 @@
+apiVersion: tailscale.com/v1alpha1
+kind: ProxyClass
+metadata:
+  name: oracle-mac
+spec:
+  statefulSet:
+    annotations:
+      # Non-self-referencing tracking shows the proxy without Argo CD pruning it.
+      argocd.argoproj.io/tracking-id: tailscale-services:/Service:tailscale/oracle-mac
