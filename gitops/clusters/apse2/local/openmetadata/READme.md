@@ -66,10 +66,17 @@ tokens can still be verified. See [Keycloak SSO for Kubernetes](https://docs.get
 ## Governance portal catalog SSO
 
 The governance portal backend and OpenMetadata use the same Keycloak realm and
-confidential client. The catalog bridge checks that their emails match and first
-attempts a silent OpenMetadata login with `prompt=none`. Verify the popup and
-iframe flow under the browser's cookie policy; interactive catalog reconnect is
-the fallback when silent login is unavailable.
+confidential client. The catalog bridge reuses a matching OpenMetadata session
+or requests `prompt=none` from the OpenMetadata login endpoint. The portal
+checks the returned account email before connecting the iframe. The manual
+reconnect button allows interactive login if Keycloak requires it.
+
+Deploy the bridge, backend, and portal together. In dev the portal calls
+`POST /auth/sso/refresh` every five minutes while open. The backend uses its
+server-side refresh token at most once per ten minutes on success, within
+the realm's 30-minute SSO idle window. These calls do not extend the portal
+cookie or its idle or maximum lifetime. Existing expired sessions and browsers
+suspended beyond the SSO idle window require a fresh login.
 The additional trusted redirect remains
 `https://openmetadata.foolosophy.dev/catalog-sso/callback.html`.
 

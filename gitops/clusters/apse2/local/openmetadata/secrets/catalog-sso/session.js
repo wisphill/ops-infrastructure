@@ -5,10 +5,11 @@ async function connect() {
   history.replaceState(null, '', location.pathname)
   const email = params.get('email')?.toLowerCase()
   if (!portals.includes(portal) || !email) throw new Error()
-  if (params.get('mode') === 'login' && self === top) {
+  if (['login', 'interactive'].includes(params.get('mode')) && self === top) {
     sessionStorage.setItem('catalog-return-portal', portal)
     const login = new URL('/api/v1/auth/login', location.origin)
     login.searchParams.set('redirectUri', new URL('/catalog-sso/callback.html', location.origin).href)
+    if (params.get('mode') === 'login') login.searchParams.set('prompt', 'none')
     location.replace(login.href)
     return
   }
