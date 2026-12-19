@@ -2,7 +2,7 @@
 
 The parent cluster Application installs the pinned Tailscale operator Helm chart
 into the `tailscale` namespace. The chart expects an existing Secret named
-`operator-oauth` with `client_id` and `client_secret` keys; it does not create
+`operator-oauth` with `TAILSCALE_CLIENT_ID` and `TAILSCALE_CLIENT_SECRET` keys; it does not create
 that Secret when the Helm OAuth values are empty. The operator pod cannot start
 until the Secret exists.
 
@@ -30,7 +30,7 @@ until the Secret exists.
    sops gitops/clusters/apse2/local/tailscale/secrets/secrets.enc.yaml
    ```
 
-   Fill in `stringData.client_id` and `stringData.client_secret`, then save and
+   Fill in `stringData.TAILSCALE_CLIENT_ID` and `stringData.TAILSCALE_CLIENT_SECRET`, then save and
    close the editor. SOPS encrypts the saved values for Git.
 
 4. Push the infrastructure change to the revision tracked by the cluster parent
