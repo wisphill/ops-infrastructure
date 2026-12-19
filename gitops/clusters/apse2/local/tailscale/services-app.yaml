@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tailscale-services
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/wisphill/ops-infrastructure.git
+    targetRevision: main
+    path: gitops/clusters/apse2/local/tailscale/services
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tailscale
+  ignoreDifferences:
+    - group: ""
+      kind: Service
+      name: oracle-mac
+      jsonPointers:
+        - /spec/externalName
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - RespectIgnoreDifferences=true

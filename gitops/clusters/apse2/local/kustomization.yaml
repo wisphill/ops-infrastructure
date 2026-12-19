@@ -15,6 +15,7 @@ resources:
   - seaweedfs/app.yaml
   - redis/app.yaml
   - tailscale/app.yaml
+  - tailscale/services-app.yaml
   - openmetadata/app.yaml
   - oracle/app.yaml
   - dbt/app.yaml

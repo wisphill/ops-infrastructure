@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: oracle-mac
+  annotations:
+    tailscale.com/tailnet-fqdn: yuus-macbook-pro.arowana-mark.ts.net
+spec:
+  type: ExternalName
+  externalName: placeholder
+  ports:
+    - name: oracle
+      port: 1521
+      protocol: TCP
