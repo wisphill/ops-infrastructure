@@ -1,0 +1,46 @@
+# Independent ingestion of the TENANT_1 PDB used by the governance portal.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oracle-mos-ingestion-workflow
+data:
+  oracle-mos-metadata.yaml: |
+    source:
+      type: oracle
+      serviceName: oracle_mos
+      serviceConnection:
+        config:
+          type: Oracle
+          hostPort: mos-yuu.arowana-mark.ts.net:1521
+          username: ${ORACLE_MOS_USER}
+          password: ${ORACLE_MOS_PASSWORD}
+          oracleConnectionType:
+            oracleServiceName: TENANT_1
+          databaseName: tenant_1
+          instantClientDirectory: ""
+      sourceConfig:
+        config:
+          type: DatabaseMetadata
+          includeTables: true
+          includeViews: true
+          includeStoredProcedures: false
+          includeDDL: true
+          # The governed-view account may not see every object. Never mark
+          # assets deleted based on an incomplete view of the database.
+          markDeletedTables: false
+          markDeletedSchemas: false
+          overrideMetadata: false
+          schemaFilterPattern:
+            includes:
+              - "(?i)^tenant_app$"
+              - "(?i)^om_gov_views$"
+    sink:
+      type: metadata-rest
+      config: {}
+    workflowConfig:
+      loggerLevel: INFO
+      openMetadataServerConfig:
+        hostPort: http://openmetadata.openmetadata.svc.cluster.local:8585/api
+        authProvider: openmetadata
+        securityConfig:
+          jwtToken: ${OM_JWT_TOKEN}

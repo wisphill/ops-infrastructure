@@ -1,9 +1,10 @@
 # Airflow is disabled in this cluster, so the ingestion agent runs as a CronJob.
-# Each run, in order:
+# Each run:
 #   1. The Oracle metadata workflow re-reads the catalog (APP, OM_GOV_VIEWS and ANALYTICS) and reconciles
 #      OpenMetadata (new/altered objects are upserted, dropped ones are soft-deleted).
 #   2. The dbt workflow downloads the artifacts published by the dbt-run CronJob (namespace dbt)
 #      and attaches models, descriptions and lineage to those tables.
+#   3. The MOS workflow scans TENANT_APP and OM_GOV_VIEWS in TENANT_1.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -36,9 +37,11 @@ spec:
               command: ["sh", "-c"]
               args:
                 - |
-                  set -e
-                  metadata ingest -c /config/oracle-metadata.yaml
-                  metadata ingest -c /config/dbt-metadata.yaml
+                  result=0
+                  metadata ingest -c /config/oracle-metadata.yaml || result=1
+                  metadata ingest -c /config/dbt-metadata.yaml || result=1
+                  metadata ingest -c /mos-config/oracle-mos-metadata.yaml || result=1
+                  exit "$result"
               env:
                 - name: ORACLE_PASSWORD
                   valueFrom:
@@ -50,9 +53,22 @@ spec:
                     secretKeyRef:
                       name: openmetadata-ingestion-secrets
                       key: OM_JWT_TOKEN
+                - name: ORACLE_MOS_USER
+                  valueFrom:
+                    secretKeyRef:
+                      name: oracle-mos-ingestion-secrets
+                      key: ORACLE_MOS_USER
+                - name: ORACLE_MOS_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: oracle-mos-ingestion-secrets
+                      key: ORACLE_MOS_PASSWORD
               volumeMounts:
                 - name: workflow
                   mountPath: /config
+                  readOnly: true
+                - name: mos-workflow
+                  mountPath: /mos-config
                   readOnly: true
               resources:
                 requests:
@@ -65,3 +81,6 @@ spec:
             - name: workflow
               configMap:
                 name: oracle-ingestion-workflow
+            - name: mos-workflow
+              configMap:
+                name: oracle-mos-ingestion-workflow

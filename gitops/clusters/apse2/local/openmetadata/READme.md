@@ -8,6 +8,24 @@
 
 UI: https://openmetadata.foolosophy.dev (Keycloak SSO).
 
+## Oracle MOS ingestion
+
+`oracle-metadata-ingestion` runs every five minutes and scans `TENANT_APP` and `OM_GOV_VIEWS` in
+`oracle_mos.tenant_1`. The job uses the existing governed-view account and an
+encrypted `oracle-mos-ingestion-secrets` Secret in this namespace. Rotate its
+credentials together with the corresponding governance-portal Secret. Prefer a
+dedicated read-only ingestion account once one is provisioned and verified.
+
+Automatic soft deletion is disabled for MOS because this account may not see
+every database object; an incomplete scan must not delete catalog entries.
+This means source-side drops require separate reconciliation. The job also
+preserves existing OpenMetadata descriptions and other curated metadata.
+All three workflows run even if an earlier workflow fails; the job reports
+failure if any workflow fails. After Argo CD sync, check
+`kubectl -n openmetadata get jobs` and inspect the `oracle-metadata-ingestion`
+job logs. Ingestion discovers views; publishing
+a view as a data product remains a separate approval workflow.
+
 ## Keycloak SSO
 
 The Helm values configure a confidential OIDC client in the `platform` realm at

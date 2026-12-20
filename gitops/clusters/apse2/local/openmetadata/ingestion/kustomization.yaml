@@ -9,3 +9,4 @@ generators:
 resources:
   - oracle-workflow.yaml
   - oracle-cronjob.yaml
+  - oracle-mos-workflow.yaml
