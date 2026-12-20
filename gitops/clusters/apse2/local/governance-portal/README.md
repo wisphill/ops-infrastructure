@@ -55,3 +55,17 @@ prompt to allow an existing Keycloak session to be reused. Configuration values
 use `APP_OIDC_ISSUER`, `APP_OIDC_CLIENT_ID`, `APP_OIDC_AUDIENCE`, and
 `APP_OIDC_LOGIN_PROMPT`; credentials remain in the encrypted Secret. If the
 shared client secret rotates, update both applications' secrets together.
+
+### Local development
+
+The `platform` realm has a separate confidential client named
+`governance-portal-local`. It uses the authorization code flow with S256 PKCE
+and accepts only `http://localhost:8000/auth/callback`. Direct grants, implicit
+flow and service accounts are disabled. The backend handles token exchange,
+so the client needs no browser web origins. This client lives in Keycloak's
+database and must be recreated if the realm is rebuilt.
+
+Use the local client's secret as `OIDC_CLIENT_SECRET` in the backend's ignored
+`.env`. Keep the secret out of Vite and the deployed applications. Open the UI
+at `http://localhost:5173` with `VITE_API_URL=http://localhost:8000`. Use
+`localhost` consistently so the callback receives the portal session cookie.
