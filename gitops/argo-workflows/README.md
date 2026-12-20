@@ -1,6 +1,6 @@
 # Argo Workflows
 
-The workflow history cleanup job runs every five minutes and keeps the five most
+The workflow history cleanup job runs every hour and keeps the five most
 recent completed executions for each referenced workflow template. Running and
 suspended workflows are never removed by this job. Executions without a workflow
 template reference are left untouched.

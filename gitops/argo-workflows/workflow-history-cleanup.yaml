@@ -34,19 +34,20 @@ metadata:
   name: workflow-history-cleanup
   namespace: argo-workflows
 spec:
-  schedule: "*/5 * * * *"
+  schedule: "0 * * * *"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
   failedJobsHistoryLimit: 1
   jobTemplate:
     spec:
+      activeDeadlineSeconds: 600
       template:
         spec:
           serviceAccountName: workflow-history-cleanup
           restartPolicy: OnFailure
           containers:
             - name: cleanup
-              image: alpine/k8s:1.32.3
+              image: dtzar/helm-kubectl:3.17.3
               command: [sh, -ec]
               args:
                 - |
