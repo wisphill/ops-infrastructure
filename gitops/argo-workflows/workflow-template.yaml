@@ -7,6 +7,11 @@ metadata:
 spec:
   entrypoint: build
   serviceAccountName: workflow-runner
+  synchronization:
+    semaphores:
+      - configMapKeyRef:
+          name: workflow-concurrency
+          key: buildkit-git-image
 
   templates:
     - name: build

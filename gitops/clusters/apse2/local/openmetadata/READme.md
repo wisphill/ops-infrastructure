@@ -166,3 +166,12 @@ with the `sed` reversed).
 The former access-sync application has been removed. Existing OpenMetadata users, teams,
 roles, policies, and bots remain in OpenMetadata and are no longer synchronized from Git.
 The previous definitions are retained in `access/` for reference.
+
+## Local backend access over Tailscale
+
+The `openmetadata-internal` Ingress exposes the OpenMetadata API through the
+shared `internal-ingress` ProxyGroup at
+`https://openmetadata-internal.arowana-mark.ts.net`. Configure the local
+backend with this URL and connect the machine to the tailnet. Browser access
+and the `/catalog-sso` bridge continue to use
+`https://openmetadata.foolosophy.dev` for the existing SSO callback.

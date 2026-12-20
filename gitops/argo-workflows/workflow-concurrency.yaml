@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: workflow-concurrency
+  namespace: argo-workflows
+data:
+  buildkit-git-image: "2"
+  governance-portal-backend: "2"
+  governance-portal-frontend: "2"

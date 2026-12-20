@@ -9,6 +9,11 @@ metadata:
 spec:
   entrypoint: build-and-deploy
   serviceAccountName: workflow-runner
+  synchronization:
+    semaphores:
+      - configMapKeyRef:
+          name: workflow-concurrency
+          key: governance-portal-backend
   templates:
     - name: build-and-deploy
       dag:

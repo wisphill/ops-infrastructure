@@ -5,6 +5,8 @@ resources:
   - argo-workflows-helm.yaml
   - service-account.yaml
   - sa.yaml
+  - workflow-history-cleanup.yaml
+  - workflow-concurrency.yaml
   - workflow-template.yaml
   - openmetadata-governance-portal-frontend.yaml
   - openmetadata-governance-portal-backend.yaml

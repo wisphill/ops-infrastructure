@@ -9,6 +9,11 @@ metadata:
 spec:
   entrypoint: deploy
   serviceAccountName: workflow-runner
+  synchronization:
+    semaphores:
+      - configMapKeyRef:
+          name: workflow-concurrency
+          key: governance-portal-frontend
   arguments:
     parameters:
       - name: source-repository

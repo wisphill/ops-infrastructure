@@ -1,5 +1,14 @@
 # Argo Workflows
 
+The workflow history cleanup job runs every five minutes and keeps the five most
+recent completed executions for each referenced workflow template. Running and
+suspended workflows are never removed by this job. Executions without a workflow
+template reference are left untouched.
+
+Each workflow template allows two concurrent executions. Additional executions
+wait for a slot; backend executions waiting for manual approval retain their slot.
+The limits are configured in `workflow-concurrency.yaml`.
+
 ## OpenMetadata Governance Portal frontend
 
 `deploy-openmetadata-governance-portal-frontend` clones the public portal repository,

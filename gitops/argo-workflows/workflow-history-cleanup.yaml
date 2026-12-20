@@ -1,0 +1,63 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: workflow-history-cleanup
+  namespace: argo-workflows
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: workflow-history-cleanup
+  namespace: argo-workflows
+rules:
+  - apiGroups: [argoproj.io]
+    resources: [workflows]
+    verbs: [list, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: workflow-history-cleanup
+  namespace: argo-workflows
+subjects:
+  - kind: ServiceAccount
+    name: workflow-history-cleanup
+    namespace: argo-workflows
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: workflow-history-cleanup
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: workflow-history-cleanup
+  namespace: argo-workflows
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: workflow-history-cleanup
+          restartPolicy: OnFailure
+          containers:
+            - name: cleanup
+              image: rancher/kubectl:v1.32.3
+              command: [sh, -ec]
+              args:
+                - |
+                  kubectl -n argo-workflows get workflows \
+                    -l workflows.argoproj.io/completed=true \
+                    -o jsonpath='{range .items[*]}{.spec.workflowTemplateRef.name}{"\t"}{.status.finishedAt}{"\t"}{.metadata.name}{"\n"}{end}' \
+                    > /tmp/workflows
+                  # A missing template reference or finish time is not eligible.
+                  awk -F '\t' 'NF == 3 && $1 != "" && $2 != "" && $3 != ""' /tmp/workflows \
+                    | sort -t "$(printf '\t')" -k1,1 -k2,2r -k3,3r \
+                    | awk -F '\t' '{ if (++count[$1] > 5) print $3 }' > /tmp/delete
+                  while IFS= read -r workflow; do
+                    kubectl -n argo-workflows delete workflow "$workflow" --ignore-not-found
+                  done < /tmp/delete
