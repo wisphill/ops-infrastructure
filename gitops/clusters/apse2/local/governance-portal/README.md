@@ -34,6 +34,16 @@ Set `BACKEND_PUBLIC_URL` and `OIDC_REDIRECT_URI` to
 and set `CORS_ORIGINS` to the deployed frontend origin. Keep credentials encrypted
 with the repository's SOPS/AGE convention; do not commit plaintext values.
 
+For `oracle_mos.tenant_1`, keep the following keys in the same encrypted
+Secret. Both accounts belong to the TENANT_1 PDB hosting the TENANT_APP
+schema. Sync the Secret before deploying the backend image with this target,
+as startup verifies every configured PDB.
+
+- `APP_SERVICE_ORACLE_MOS_PDBS_TENANT_1_BOOTSTRAP_USER` (`OM_USER_BOOTSRAP`)
+- `APP_SERVICE_ORACLE_MOS_PDBS_TENANT_1_BOOTSTRAP_PASSWORD`
+- `APP_SERVICE_ORACLE_MOS_PDBS_TENANT_1_GOVERNED_VIEW_USER` (`OM_GOV_VIEWS`)
+- `APP_SERVICE_ORACLE_MOS_PDBS_TENANT_1_GOVERNED_VIEW_PASSWORD`
+
 ## Keycloak SSO
 
 The backend uses the `platform` Keycloak realm and the same confidential
