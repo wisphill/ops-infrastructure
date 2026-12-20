@@ -1,0 +1,15 @@
+apiVersion: http.keda.sh/v1beta1
+kind: InterceptorRoute
+metadata:
+  name: oauth2-proxy
+  namespace: platform
+spec:
+  target:
+    service: oauth2-proxy
+    port: 4180
+  rules:
+    - hosts:
+        - oauth2-proxy.platform.svc.cluster.local
+  scalingMetric:
+    concurrency:
+      targetValue: 10

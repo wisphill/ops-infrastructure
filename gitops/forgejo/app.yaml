@@ -18,6 +18,9 @@ spec:
       path: gitops/forgejo/secrets
       plugin:
         name: ksops
+    - repoURL: https://github.com/wisphill/ops-infrastructure.git
+      targetRevision: main
+      path: gitops/forgejo/autoscaling
     - repoURL: code.forgejo.org/forgejo-helm
       chart: forgejo
       targetRevision: 17.3.3
@@ -28,9 +31,18 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: forgejo
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: forgejo
+      namespace: forgejo
+      jsonPointers:
+        - /spec/replicas
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+      - RespectIgnoreDifferences=true
+      - SkipDryRunOnMissingResource=true

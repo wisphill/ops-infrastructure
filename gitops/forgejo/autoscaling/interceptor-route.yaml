@@ -1,0 +1,15 @@
+apiVersion: http.keda.sh/v1beta1
+kind: InterceptorRoute
+metadata:
+  name: forgejo
+  namespace: forgejo
+spec:
+  target:
+    service: forgejo-http
+    port: 3000
+  rules:
+    - hosts:
+        - forgejo.foolosophy.dev
+  scalingMetric:
+    concurrency:
+      targetValue: 10

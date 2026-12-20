@@ -1,5 +1,12 @@
 # Forgejo Google OIDC
 
+Forgejo's HTTP ingress uses the KEDA HTTP interceptor. After 300 seconds without
+HTTP traffic, it can scale to zero; the next request waits for startup. At most
+one replica is used with the local PVC. Scheduled tasks, webhooks, and Actions
+processing cannot run while Forgejo is stopped. Direct Service traffic cannot
+wake it. Verify web access and Git clone/push, including large uploads, after
+the GitOps changes are synced; the interceptor is an additional HTTP hop.
+
 Before committing or syncing this configuration, add the dedicated Forgejo
 Google OAuth application's credentials to the encrypted Secret:
 

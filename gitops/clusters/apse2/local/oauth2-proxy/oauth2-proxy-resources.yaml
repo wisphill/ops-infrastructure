@@ -14,7 +14,17 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: platform
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: oauth2-proxy
+      namespace: platform
+      jsonPointers:
+        - /spec/replicas
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
+    syncOptions:
+      - RespectIgnoreDifferences=true
+      - SkipDryRunOnMissingResource=true

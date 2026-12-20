@@ -77,7 +77,7 @@ data:
                     url: https://grafana.foolosophy.dev
                     icon: sh:grafana
                   - title: Prometheus
-                    url: https://prometheus.foolosophy.dev
+                    url: https://prometheus-internal.arowana-mark.ts.net
                     icon: sh:prometheus
 
           - size: small

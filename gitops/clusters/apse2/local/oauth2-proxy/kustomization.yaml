@@ -4,6 +4,8 @@ kind: Kustomization
 resources:
   - oauth2-proxy.yaml
   - service.yaml
+  - interceptor-route.yaml
+  - scaledobject.yaml
 
 generators:
   - secrets-generator.yaml
