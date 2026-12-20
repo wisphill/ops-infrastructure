@@ -46,7 +46,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: cleanup
-              image: rancher/kubectl:v1.32.3
+              image: alpine/k8s:1.32.3
               command: [sh, -ec]
               args:
                 - |
