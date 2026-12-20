@@ -1,3 +1,11 @@
+images:
+  # The chart currently defaults to v4.1.7; keep all components on the latest release.
+  tag: v4.1.8
+
+crds:
+  # Keep managing the existing minified CRDs as chart resources during the upgrade.
+  full: false
+
 server:
   service:
     type: ClusterIP
