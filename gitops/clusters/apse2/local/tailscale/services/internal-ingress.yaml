@@ -1,0 +1,21 @@
+apiVersion: tailscale.com/v1alpha1
+kind: ProxyClass
+metadata:
+  name: internal-ingress
+spec:
+  statefulSet:
+    pod:
+      tailscaleContainer:
+        env:
+          # Leave room for WireGuard encapsulation on the 1230-byte pod network.
+          - name: TS_DEBUG_MTU
+            value: "1140"
+---
+apiVersion: tailscale.com/v1alpha1
+kind: ProxyGroup
+metadata:
+  name: internal-ingress
+spec:
+  type: ingress
+  replicas: 2
+  proxyClass: internal-ingress

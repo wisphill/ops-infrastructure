@@ -10,3 +10,4 @@ resources:
   - initdb-configmap.yaml
   - statefulset.yaml
   - service.yaml
+  - tailscale-service.yaml

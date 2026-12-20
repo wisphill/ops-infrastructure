@@ -1,19 +1,20 @@
 # Grafana access
 
-The `grafana-tailscale` Ingress exposes the existing Grafana service to the
-Tailscale network using a dedicated HTTPS proxy. The requested machine name is
-`grafana-internal`, so its expected address is
-`https://grafana-internal.arowana-mark.ts.net`. The actual name can differ if a
-machine with that name already exists. Check the Ingress address after Argo CD
-syncs the change:
+The private URL is https://grafana-internal.arowana-mark.ts.net. The
+`grafana-tailscale` Ingress uses the shared [internal-ingress ProxyGroup](../clusters/apse2/local/tailscale/services/internal-ingress.yaml).
+The public NGINX route and the private route both use the Grafana login.
+
+Sync `tailscale-services` before `grafana`. Check both the group and the route
+after changing the configuration.
 
 ```sh
-kubectl -n platform get ingress grafana-tailscale
+kubectl get proxygroup internal-ingress
 kubectl -n platform describe ingress grafana-tailscale
 ```
 
-The tailnet needs MagicDNS and HTTPS certificates enabled, and its access
-policy must permit clients to reach the operator's `tag:k8s` proxy on TCP 443.
-Grafana's own login still applies. The existing public ingress remains in place.
-Argo CD tracks `main`, so a local edit takes effect after it reaches that branch
-and the application syncs.
+From a permitted tailnet device, verify both the login page and database health:
+
+```sh
+curl -fsSL -o /dev/null -w '%{http_code}\n' https://grafana-internal.arowana-mark.ts.net/
+curl -fsS https://grafana-internal.arowana-mark.ts.net/api/health
+```

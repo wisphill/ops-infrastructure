@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: oracle-internal
+  annotations:
+    tailscale.com/proxy-group: internal-ingress
+    tailscale.com/hostname: oracle-internal
+spec:
+  type: LoadBalancer
+  loadBalancerClass: tailscale
+  selector:
+    app: oracle
+  ports:
+    - name: sqlnet
+      port: 1521
+      targetPort: 1521
+      protocol: TCP

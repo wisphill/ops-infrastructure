@@ -4,3 +4,4 @@ namespace: tailscale
 resources:
   - oracle-mac.yaml
   - oracle-mac-proxy-class.yaml
+  - internal-ingress.yaml

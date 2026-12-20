@@ -48,3 +48,13 @@ or turning off this diagnostic setting, review the realm's current settings.
 Okta's interface only supports BIND, UNBIND and SEARCH, has a restricted schema, requires encrypted connections, and may report the application server IP for Okta Verify MFA. For browser SSO, consider configuring Okta as an OIDC identity provider in Keycloak instead: this delegates interactive login and policy enforcement to Okta and requires an Okta OIDC application and client credentials.
 
 References: [Okta connection settings](https://help.okta.com/oie/en-us/content/Topics/directory/ldap-interface-connection-settings.htm), [Okta LDAP limitations](https://help.okta.com/en-us/Content/Topics/Directory/LDAP-interface-limitations.htm), [Keycloak LDAP federation](https://www.keycloak.org/docs/latest/server_admin/#_ldap), and [Keycloak reverse proxy configuration](https://www.keycloak.org/server/reverseproxy).
+
+## Private ingress
+
+The `keycloak-internal` Tailscale Ingress uses the shared `internal-ingress`
+ProxyGroup. Keycloak retains `https://keycloak.foolosophy.dev` as its canonical
+hostname and OIDC issuer. A request to the private hostname can therefore
+return public URLs or redirect the browser to the public hostname. Validate
+login and discovery before configuring an application to use a different issuer.
+The tailnet policy must permit the proxy hosts to advertise the service and
+permit intended clients to access it.

@@ -5,3 +5,4 @@ resources:
   - postgres.yaml
   - keycloak.yaml
   - ingress.yaml
+  - ingress-tailscale.yaml
