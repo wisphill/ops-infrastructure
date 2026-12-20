@@ -1,20 +1,18 @@
-# Grafana access
+# Grafana access and autoscaling
 
-The private URL is https://grafana-internal.arowana-mark.ts.net. The
-`grafana-tailscale` Ingress uses the shared [internal-ingress ProxyGroup](../clusters/apse2/local/tailscale/services/internal-ingress.yaml).
-The public NGINX route and the private route both use the Grafana login.
+Grafana is available at https://grafana.foolosophy.dev. Its NGINX ingress
+routes requests through the KEDA HTTP interceptor. After 300 seconds without
+traffic Grafana can scale to zero; the next request starts it and may be slow.
+Only one replica is allowed because Grafana uses a local PVC and database.
+Grafana alert evaluation and other background jobs stop while it is scaled to
+zero. Prometheus continues collecting metrics independently. Direct requests to
+the `grafana` Service bypass the interceptor and cannot wake Grafana.
 
-Sync `tailscale-services` before `grafana`. Check both the group and the route
-after changing the configuration.
-
-```sh
-kubectl get proxygroup internal-ingress
-kubectl -n platform describe ingress grafana-tailscale
-```
-
-From a permitted tailnet device, verify both the login page and database health:
+KEDA and its HTTP add-on must be healthy before syncing these changes. After
+syncing, check the public route after Grafana has scaled to zero:
 
 ```sh
-curl -fsSL -o /dev/null -w '%{http_code}\n' https://grafana-internal.arowana-mark.ts.net/
-curl -fsS https://grafana-internal.arowana-mark.ts.net/api/health
+kubectl -n platform get interceptorroute,scaledobject,hpa,deploy
+kubectl -n platform describe scaledobject grafana
+curl -i --max-time 90 https://grafana.foolosophy.dev/
 ```

@@ -3,7 +3,9 @@ kind: Kustomization
 
 resources:
   - ingress.yaml
-  - ingress-tailscale.yaml
+  - interceptor-service.yaml
+  - interceptor-route.yaml
+  - scaledobject.yaml
   - app.yaml
 generators:
   - generator.yaml

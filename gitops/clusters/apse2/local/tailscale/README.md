@@ -51,8 +51,7 @@ The `tailscale-services` application manages the `internal-ingress` ProxyGroup
 and its ProxyClass. Two pods serve all attached HTTP applications. Both pods
 currently run on one node, so a node outage affects both.
 
-For each private application, add an Ingress in its own namespace using
-[Grafana](../../../../grafana/ingress-tailscale.yaml) as a template. Set
+For each private application, add an Ingress in its own namespace. Set
 `ingressClassName: tailscale` and the annotation
 `tailscale.com/proxy-group: internal-ingress`. Choose a unique short hostname
 under `spec.tls.hosts` and point the backend at the application's Service.
@@ -61,7 +60,7 @@ and check that tailnet policy permits access to the service on TCP 443.
 
 Before moving an existing hostname, configure a [service auto-approver](https://tailscale.com/docs/kubernetes-operator/reference/rbac)
 in the tailnet policy. Under `autoApprovers.services`, add a rule for each
-service, for example `"svc:grafana-internal": ["tag:k8s"]`. This allows
+service, for example `"svc:app-internal": ["tag:k8s"]`. This allows
 the proxies to advertise the service. Client access is controlled separately.
 Check the Ingress address and test HTTPS from a tailnet client after migration.
 
