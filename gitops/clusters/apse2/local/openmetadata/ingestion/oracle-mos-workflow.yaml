@@ -18,6 +18,8 @@ data:
             oracleServiceName: TENANT_1
           databaseName: tenant_1
           instantClientDirectory: ""
+          # Use ALL_* dictionary views visible to the governed-view account.
+          useDBATable: false
       sourceConfig:
         config:
           type: DatabaseMetadata
@@ -29,6 +31,7 @@ data:
           # assets deleted based on an incomplete view of the database.
           markDeletedTables: false
           markDeletedSchemas: false
+          markDeletedStoredProcedures: false
           overrideMetadata: false
           schemaFilterPattern:
             includes:
