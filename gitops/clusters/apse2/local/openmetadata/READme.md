@@ -84,10 +84,18 @@ tokens can still be verified. See [Keycloak SSO for Kubernetes](https://docs.get
 ## Governance portal catalog SSO
 
 The governance portal backend and OpenMetadata use the same Keycloak realm and
-confidential client. The catalog bridge reuses a matching OpenMetadata session
-or requests `prompt=none` from the OpenMetadata login endpoint. The portal
+confidential client. Opening VDP Catalog starts a new OpenMetadata login with `prompt=none`.
+Reloading the embedded page can reuse a matching OpenMetadata session. The portal
 checks the returned account email before connecting the iframe. The manual
 reconnect button allows interactive login if Keycloak requires it.
+
+Only explicit portal sign-out requests OM logout. The embedded bridge verifies
+the parent origin and window before posting to `/api/v1/auth/logout` and
+clearing OM auth storage. It does not call the Keycloak logout endpoint.
+Check the bridge against OM's ReauthGuard and SwTokenStorageUtils on upgrades.
+Test with two accounts: open the catalog as A, sign out of the portal, check
+that OM refresh no longer succeeds, then sign in as B and open VDP Catalog.
+Verify the catalog shows B and that page reload does not sign B out.
 
 Deploy the bridge, backend, and portal together. In dev the portal calls
 `POST /auth/sso/refresh` every five minutes while open. The backend uses its

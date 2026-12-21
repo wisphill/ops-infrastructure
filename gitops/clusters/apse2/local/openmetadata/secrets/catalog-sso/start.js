@@ -6,28 +6,8 @@ async function connect() {
   if (!email || !window.opener) throw new Error('Missing portal login')
   sessionStorage.removeItem('catalog-return-portal')
   const callback = new URL('/catalog-sso/callback.html', location.origin)
-  // A stale session or a failed profile lookup can be recovered by signing in.
-  try {
-    const response = await fetch('/api/v1/auth/refresh', { method: 'POST', cache: 'no-store' })
-    if (response.ok) {
-      const { accessToken } = await response.json()
-      if (accessToken) {
-        const profile = await fetch('/api/v1/users/loggedInUser', {
-          headers: { Authorization: 'Bearer ' + accessToken }, cache: 'no-store',
-        })
-        if (profile.ok) {
-          const user = await profile.json()
-          if (user.email?.toLowerCase() === email.toLowerCase()) {
-            callback.hash = new URLSearchParams({ id_token: accessToken, email: user.email, name: user.name }).toString()
-            location.replace(callback.href)
-            return
-          }
-        }
-      }
-    }
-  } catch {
-    // Continue through the normal login flow if the session cannot be checked.
-  }
+  // A VDP Catalog click starts a new OM login with the portal's current SSO identity.
+  // The embedded page can still refresh a matching session on a page reload.
   const login = new URL('/api/v1/auth/login', location.origin)
   login.searchParams.set('redirectUri', callback.href)
   if (params.get('mode') !== 'interactive') login.searchParams.set('prompt', 'none')
