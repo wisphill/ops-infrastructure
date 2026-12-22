@@ -19,5 +19,5 @@ resources:
   - openmetadata/app.yaml
   - oracle/app.yaml
   - dbt/app.yaml
-  - governance-portal/app.yaml
+  - gov/app.yaml
   - keycloak/app.yaml
