@@ -17,6 +17,7 @@ Before the Application can become healthy, create the encrypted SOPS Secret name
 namespace. It must provide the required backend settings, including:
 
 - `SESSION_SECRET`
+- `KEYCLOAK_DIRECTORY_CLIENT_SECRET` for the separate `governance-portal-directory` service account
 - `OIDC_CLIENT_SECRET` and the shared Keycloak client ID in `OIDC_CLIENT_ID`
 - `APP_OPENMETADATA_BASE_URL` and `OM_ADMIN_BOT_TOKEN`
 - `PORTAL_PUBLIC_URL`, `BACKEND_PUBLIC_URL`, and `CORS_ORIGINS`
@@ -43,6 +44,20 @@ as startup verifies every configured PDB.
 - `APP_SERVICE_ORACLE_MOS_PDBS_TENANT_1_BOOTSTRAP_PASSWORD`
 - `APP_SERVICE_ORACLE_MOS_PDBS_TENANT_1_GOVERNED_VIEW_USER` (`OM_GOV_VIEWS`)
 - `APP_SERVICE_ORACLE_MOS_PDBS_TENANT_1_GOVERNED_VIEW_PASSWORD`
+
+## User management
+
+The ConfigMap enables user management for VDP Catalog administrators with
+`APP_USER_MANAGEMENT_ENABLED=true`. The backend uses
+`APP_KEYCLOAK_DIRECTORY_CLIENT_ID=governance-portal-directory` in the
+`platform` realm. Enable service accounts for that client and grant
+`realm-management` roles `query-users`, `view-users` and `manage-users`.
+Keep the directory client secret in the encrypted backend Secret, separate
+from the browser login client. VDP Catalog matches users by email.
+
+After rotating the secret or changing only the ConfigMap, sync Argo CD and
+restart the backend Deployment to reload its environment. Verify that the
+new pod can query Keycloak and that an administrator can open User Management.
 
 ## Keycloak SSO
 

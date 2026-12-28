@@ -32,6 +32,11 @@ spec:
                 configMapKeyRef:
                   name: openmetadata-governance-portal-backend-config
                   key: APP_ENV
+            - name: KEYCLOAK_DIRECTORY_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: openmetadata-governance-portal-backend-secrets
+                  key: KEYCLOAK_DIRECTORY_CLIENT_SECRET
             - name: BACKEND_PUBLIC_URL
               valueFrom:
                 configMapKeyRef:

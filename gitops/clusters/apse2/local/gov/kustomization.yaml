@@ -20,6 +20,8 @@ configMapGenerator:
       - SESSION_COOKIE_SECURE=false
       - APP_OIDC_ISSUER=https://keycloak.foolosophy.dev/realms/platform
       - APP_KEYCLOAK_LOGOUT_ENABLED=true
+      - APP_USER_MANAGEMENT_ENABLED=true
+      - APP_KEYCLOAK_DIRECTORY_CLIENT_ID=governance-portal-directory
       - APP_OIDC_CLIENT_ID=openmetadata
       - OIDC_SCOPES=openid profile email
       - APP_OIDC_AUDIENCE=openmetadata
