@@ -1,5 +1,7 @@
 # Keycloak
 
+For a standalone Ubuntu server, see [Chạy Keycloak từ gói giải nén trên Ubuntu](ubuntu.md).
+
 The local Argo CD app deploys one Keycloak instance and a PostgreSQL instance with a 10 GiB `local-path` volume. The intended public URL is `https://keycloak.foolosophy.dev`, following the cluster's existing ingress convention. Configure DNS and HTTPS termination at the existing edge before using it; the in-cluster ingress forwards HTTP. Restrict direct access to the Keycloak service and ensure the proxy overwrites forwarded headers. Change both `KC_HOSTNAME` and the ingress host if a different URL is wanted.
 
 ## Before syncing
@@ -58,3 +60,36 @@ return public URLs or redirect the browser to the public hostname. Validate
 login and discovery before configuring an application to use a different issuer.
 The tailnet policy must permit the proxy hosts to advertise the service and
 permit intended clients to access it.
+
+## Vietnamese sign-in and administration
+
+Both `master` and `platform` use Keycloak’s built-in translations. In each
+realm, enable internationalization under Realm settings → Localization and
+select Vietnamese (vi) as the only supported language and the default.
+
+Argo CD mounts the [VNA theme](manifests/vna/) at
+`/opt/keycloak/themes/vna` using a generated ConfigMap. After the rollout,
+select `vna` for both the login and admin console themes in each realm.
+Keycloak stores these selections, locales and clients in its database.
+Reapply them when creating fresh realms without a database restore.
+
+## Governance Portal clients in platform
+
+Keep browser sign-in separate from directory administration. The local
+`governance-portal-local` client uses the standard flow, client authentication,
+PKCE S256 and the exact callback `http://localhost:8000/auth/callback`.
+Use the deployed backend callback for other environments.
+
+For `governance-portal-directory`, enable client authentication and service
+account roles. Disable standard flow, direct access grants and Full Scope
+Allowed. Keep `roles` and `kc-admin-api` as default scopes. Assign the
+`realm-management` roles `query-users`, `view-users` and `manage-users` in
+both **Service account roles** and **Client scopes → dedicated scope → Scope**.
+Omit `manage-users` in both places for a read-only directory. Supply the
+client secret to the backend as `KEYCLOAK_DIRECTORY_CLIENT_SECRET`.
+Check the effective roles in a fresh client credentials token after changes.
+
+For external accounts, the creating administrator confirms the email and
+shares the temporary password privately. Keep Update Password enabled and
+Verify Email off as a default action. The portal requests UPDATE_PASSWORD
+only for the new account. This workflow does not require SMTP.

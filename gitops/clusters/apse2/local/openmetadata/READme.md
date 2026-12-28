@@ -91,18 +91,21 @@ reconnect button allows interactive login if Keycloak requires it.
 
 Only explicit portal sign-out requests OM logout. The embedded bridge verifies
 the parent origin and window before posting to `/api/v1/auth/logout` and
-clearing OM auth storage. It does not call the Keycloak logout endpoint.
+clearing OM auth storage. Gov independently ends the current Keycloak session using
+the backend's refresh token. If Keycloak does not confirm logout, the portal
+opens Keycloak's logout page for confirmation. This does not sign out separate
+sessions on other devices.
 Check the bridge against OM's ReauthGuard and SwTokenStorageUtils on upgrades.
 Test with two accounts: open the catalog as A, sign out of the portal, check
 that OM refresh no longer succeeds, then sign in as B and open VDP Catalog.
 Verify the catalog shows B and that page reload does not sign B out.
 
-Deploy the bridge, backend, and portal together. In dev the portal calls
-`POST /auth/sso/refresh` every five minutes while open. The backend uses its
-server-side refresh token at most once per ten minutes on success, within
-the realm's 30-minute SSO idle window. These calls do not extend the portal
-cookie or its idle or maximum lifetime. Existing expired sessions and browsers
-suspended beyond the SSO idle window require a fresh login.
+Deploy the bridge, backend, and portal together. In dev the backend checks for
+due sessions every minute and refreshes Keycloak SSO about every ten minutes
+while the portal session is valid, even after the browser tab closes.
+The legacy `POST /auth/sso/refresh` endpoint shares the same throttle.
+Refreshes do not extend the portal cookie or its idle or maximum lifetime.
+Expired sessions require a fresh login.
 The additional trusted redirect remains
 `https://openmetadata.foolosophy.dev/catalog-sso/callback.html`.
 
