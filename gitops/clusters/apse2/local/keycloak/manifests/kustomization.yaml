@@ -6,3 +6,12 @@ resources:
   - keycloak.yaml
   - ingress.yaml
   - ingress-tailscale.yaml
+configMapGenerator:
+  - name: keycloak-vna
+    files:
+      - vna/login.properties
+      - vna/admin.properties
+      - vna/vna.css
+      - vna/admin.css
+      - vna/logo.svg
+      - vna/favicon.ico

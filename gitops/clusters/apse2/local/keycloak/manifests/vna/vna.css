@@ -1,0 +1,22 @@
+:root {
+    --keycloak-card-top-color: #dba410;
+    --keycloak-bg-logo-url: linear-gradient(145deg, #006885, #003848);
+}
+
+#kc-header-wrapper {
+    height: 72px;
+    width: 100%;
+    font-size: 0;
+    background: url('../img/logo.svg') center / contain no-repeat;
+}
+
+#kc-header-wrapper .kc-logo-text {
+    display: none;
+}
+
+.pf-v5-c-login .pf-v5-c-button.pf-m-primary {
+    --pf-v5-c-button--m-primary--BackgroundColor: #dba410;
+    --pf-v5-c-button--m-primary--Color: #10161c;
+    --pf-v5-c-button--m-primary--hover--BackgroundColor: #edb931;
+    --pf-v5-c-button--m-primary--hover--Color: #10161c;
+}

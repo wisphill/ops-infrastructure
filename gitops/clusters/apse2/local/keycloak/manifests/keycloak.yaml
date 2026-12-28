@@ -26,10 +26,35 @@ spec:
       labels:
         app: keycloak
     spec:
+      volumes:
+        - name: vna
+          configMap:
+            name: keycloak-vna
+            items:
+              - key: login.properties
+                path: login/theme.properties
+              - key: admin.properties
+                path: admin/theme.properties
+              - key: vna.css
+                path: login/resources/css/vna.css
+              - key: admin.css
+                path: admin/resources/admin.css
+              - key: logo.svg
+                path: login/resources/img/logo.svg
+              - key: logo.svg
+                path: admin/resources/logo.svg
+              - key: favicon.ico
+                path: login/resources/img/favicon.ico
+              - key: favicon.ico
+                path: admin/resources/favicon.ico
       containers:
         - name: keycloak
           image: quay.io/keycloak/keycloak:26.8.4
           args: ["start"]
+          volumeMounts:
+            - name: vna
+              mountPath: /opt/keycloak/themes/vna
+              readOnly: true
           ports:
             - name: http
               containerPort: 8080
