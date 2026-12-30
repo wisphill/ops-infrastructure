@@ -1,6 +1,16 @@
 const portals = ['https://governance-portal.foolosophy.dev', 'http://localhost:5173']
 const params = new URLSearchParams(location.hash.slice(1))
 const portal = params.get('portal')
+// Network and server failures should retry the check, not start another OIDC login.
+function canUseSession(response) {
+  if (response.status === 401 || response.status === 403) {
+    parent.postMessage('catalog-session-required', portal)
+    return false
+  }
+  if (!response.ok) throw new Error()
+  return true
+}
+
 async function connect() {
   history.replaceState(null, '', location.pathname)
   if (params.get('mode') === 'logout' && self !== top && portals.includes(portal)) {
@@ -28,20 +38,11 @@ async function connect() {
   }
   if (self === top || params.get('mode') !== 'embed') throw new Error()
   const response = await fetch('/api/v1/auth/refresh', { method: 'POST', cache: 'no-store' })
-  if (response.status === 401 || response.status === 403) {
-    parent.postMessage('catalog-session-required', portal)
-    return
-  }
-  if (!response.ok) {
-    parent.postMessage('catalog-session-required', portal)
-    return
-  }
+  if (!canUseSession(response)) return
   const { accessToken } = await response.json()
+  if (!accessToken) throw new Error()
   const profile = await fetch('/api/v1/users/loggedInUser', { headers: { Authorization: 'Bearer ' + accessToken }, cache: 'no-store' })
-  if (!profile.ok) {
-    parent.postMessage('catalog-session-required', portal)
-    return
-  }
+  if (!canUseSession(profile)) return
   const user = await profile.json()
   if (user.email?.toLowerCase() !== email) {
     parent.postMessage('catalog-session-required', portal)

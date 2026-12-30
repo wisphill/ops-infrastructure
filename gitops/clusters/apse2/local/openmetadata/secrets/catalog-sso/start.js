@@ -6,8 +6,6 @@ async function connect() {
   if (!email || !window.opener) throw new Error('Missing portal login')
   sessionStorage.removeItem('catalog-return-portal')
   const callback = new URL('/catalog-sso/callback.html', location.origin)
-  // A VDP Catalog click starts a new OM login with the portal's current SSO identity.
-  // The embedded page can still refresh a matching session on a page reload.
   const login = new URL('/api/v1/auth/login', location.origin)
   login.searchParams.set('redirectUri', callback.href)
   if (params.get('mode') !== 'interactive') login.searchParams.set('prompt', 'none')
