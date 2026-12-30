@@ -12,5 +12,7 @@ async function connect() {
   location.replace(login.href)
 }
 connect().catch(() => {
-  document.getElementById('status').textContent = 'Chưa kết nối được OpenMetadata. Đóng cửa sổ này và dùng nút đăng nhập lại trong catalog.'
+  const status = document.getElementById('status')
+  status.closest('main')?.setAttribute('data-pending', 'false')
+  status.textContent = 'Không thể kết nối với OpenMetadata. Hãy đóng cửa sổ này và đăng nhập lại từ Portal.'
 })

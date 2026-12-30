@@ -53,7 +53,9 @@ async function connect() {
 }
 connect().catch(() => {
   if (self !== top && portals.includes(portal)) parent.postMessage('catalog-session-error', portal)
-  document.getElementById('status').textContent = 'Chưa hoàn tất kết nối OpenMetadata.'
+  const status = document.getElementById('status')
+  status.closest('main')?.setAttribute('data-pending', 'false')
+  status.textContent = 'Không thể kết nối với OpenMetadata. Vui lòng thử lại từ Portal.'
 })
 
 
